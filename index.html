@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reapit Billing / Connection Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ===================== DESIGN TOKENS ===================== */
+:root {
+  --primary-dark: #1A222E;
+  --primary-yellow: #FFC600;
+  --primary-white: #FFFFFF;
+  --secondary-light-gray: #F3F3F3;
+  --tertiary-dark-gray: #485363;
+  --tertiary-medium-gray: #636D7E;
+  --tertiary-light-gray: #E8E8E8;
+  --tertiary-gray: #D7DADD;
+  --details-error: #CD0000;
+  --details-active: #34671C;
+  --details-orange: #EF8234;
+  --details-dark-yellow: #F5B100;
+  --details-light-red: #FFBFC0;
+  --details-light-green: #B2E898;
+  --hover-cards: #E7E8E9;
+  --divider-gray: #373D45;
+  --font-primary: 'Poppins', sans-serif;
+  --font-secondary: 'Open Sans', sans-serif;
+}
+
+/* ===================== RESET + BASE ===================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-secondary); font-size: 14px; line-height: 20px; color: var(--primary-dark); background: var(--secondary-light-gray); letter-spacing: 0.01em; }
+
+/* ===================== TYPOGRAPHY ===================== */
+.font-primary { font-family: var(--font-primary); }
+.h4 { font-family: var(--font-primary); font-size: 18px; line-height: 25px; font-weight: 700; }
+.h5 { font-family: var(--font-primary); font-size: 16px; line-height: 25px; font-weight: 700; }
+.p-base { font-size: 16px; line-height: 25px; }
+.p-sm { font-size: 14px; line-height: 20px; }
+.p-xs { font-size: 12px; line-height: 15px; }
+.text-gray { color: var(--tertiary-medium-gray); }
+.text-dark-gray { color: var(--tertiary-dark-gray); }
+.text-error { color: var(--details-error); }
+.text-active { color: var(--details-active); }
+.text-orange { color: var(--details-orange); }
+.font-bold { font-weight: 700; }
+.font-medium { font-weight: 500; }
+
+/* ===================== CONTROL BAR ===================== */
+.control-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 2000;
+  height: 48px; background: var(--primary-dark);
+  display: flex; align-items: center; padding: 0 24px; gap: 16px;
+}
+.control-section { display: flex; align-items: center; gap: 8px; }
+.control-section-label { color: var(--tertiary-medium-gray); font-size: 11px; font-family: var(--font-primary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 4px; }
+.state-btn {
+  width: 28px; height: 28px; border-radius: 6px; border: 2px solid var(--divider-gray);
+  background: transparent; color: rgba(255,255,255,0.5); cursor: pointer;
+  font-family: var(--font-primary); font-size: 12px; font-weight: 600; transition: all 150ms;
+  display: flex; align-items: center; justify-content: center;
+}
+.state-btn:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
+.state-btn.active { border-color: var(--primary-yellow); color: var(--primary-yellow); background: rgba(255,198,0,0.1); }
+.state-label { color: rgba(255,255,255,0.7); font-size: 12px; font-family: var(--font-secondary); margin-left: 8px; max-width: 360px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ===================== SIDEBAR ===================== */
+.sidebar {
+  position: fixed; top: 48px; left: 0; bottom: 0; width: 220px;
+  background: var(--primary-dark); padding: 24px 0; overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.sidebar-logo { padding: 0 20px 20px; display: flex; align-items: center; gap: 10px; }
+.sidebar-logo svg { width: 28px; height: 28px; }
+.sidebar-logo span { color: #fff; font-family: var(--font-primary); font-weight: 700; font-size: 15px; letter-spacing: 0.04em; }
+.sidebar-company { padding: 0 20px 16px; color: rgba(255,255,255,0.5); font-size: 12px; font-family: var(--font-primary); font-weight: 500; }
+.sidebar-divider { height: 1px; background: var(--divider-gray); margin: 0 16px 12px; }
+.nav-items { display: flex; flex-direction: column; gap: 2px; padding: 0 10px; flex: 1; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px;
+  color: rgba(255,255,255,0.6); font-family: var(--font-primary); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 150ms;
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
+.nav-item.active { background: var(--tertiary-dark-gray); color: #fff; }
+.nav-icon { width: 20px; height: 20px; opacity: 0.6; display: flex; align-items: center; justify-content: center; }
+.nav-item.active .nav-icon { opacity: 1; }
+
+/* ===================== MAIN CONTENT ===================== */
+.main { margin-left: 220px; margin-top: 48px; min-height: calc(100vh - 48px); }
+.page-tabs {
+  display: flex; gap: 0; background: #fff; border-bottom: 1px solid var(--tertiary-light-gray);
+  padding: 0 70px;
+}
+.page-tab {
+  padding: 14px 24px; border: none; background: none; cursor: pointer;
+  font-family: var(--font-primary); font-size: 14px; font-weight: 600;
+  color: var(--tertiary-medium-gray); border-bottom: 2px solid transparent; transition: all 150ms;
+}
+.page-tab:hover { color: var(--primary-dark); }
+.page-tab.active { color: var(--primary-dark); border-bottom-color: var(--primary-yellow); }
+.content-area { padding: 40px 70px 100px; }
+.section-header { font-family: var(--font-primary); font-size: 22px; line-height: 30px; font-weight: 700; margin-bottom: 24px; }
+
+/* ===================== BILLING CARD — matches ReapitIntegrationCard.tsx ===================== */
+/* Original: flex flex-col items-start gap-5 self-stretch rounded-md border border-tertiary-gray bg-white p-[30px] */
+.billing-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 20px; align-self: stretch;
+  border-radius: 6px; border: 1px solid var(--tertiary-gray); background: #fff; padding: 30px;
+}
+.billing-card-header {
+  display: flex; flex: 1; flex-direction: column; gap: 5px; align-self: stretch;
+}
+.billing-card-title-row {
+  display: flex; align-items: flex-start; align-self: stretch; font-weight: 700;
+}
+.billing-card-title { flex: 1; font-family: var(--font-primary); font-size: 18px; line-height: 25px; }
+.billing-card-price { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.billing-card-price .amount { font-size: 18px; font-family: var(--font-primary); }
+.billing-card-price .suffix { font-size: 14px; font-family: var(--font-primary); color: var(--tertiary-medium-gray); }
+.billing-card-grid {
+  display: grid; grid-template-columns: 1fr 1fr; width: 100%;
+}
+.billing-card-grid .billing-card {
+  border-radius: 0;
+}
+.billing-card-grid .billing-card:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.billing-card-grid .billing-card:last-child {
+  border-left: 0; border-radius: 0 6px 6px 0;
+}
+/* Single card (no pair) */
+.billing-card-single { max-width: 50%; }
+@media (max-width: 1024px) { .billing-card-single { max-width: 100%; } .billing-card-grid { grid-template-columns: 1fr; } }
+
+/* ===================== BUTTONS — matches dashboard Button ===================== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 24px; border-radius: 6px; border: 2px solid transparent;
+  font-family: var(--font-primary); font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 150ms; white-space: nowrap; margin: 0;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--primary-yellow); color: var(--primary-dark); border-color: var(--primary-yellow); }
+.btn-primary:hover:not(:disabled) { background: var(--details-dark-yellow); border-color: var(--details-dark-yellow); }
+.btn-secondary { background: #fff; color: var(--primary-dark); border-color: var(--primary-yellow); }
+.btn-secondary:hover:not(:disabled) { background: var(--primary-yellow); }
+.btn-danger { background: #fff; color: var(--details-error); border-color: var(--details-error); }
+.btn-danger:hover:not(:disabled) { background: var(--details-error); color: #fff; }
+.btn-ghost { background: transparent; color: var(--tertiary-medium-gray); border-color: transparent; padding: 10px 16px; }
+.btn-ghost:hover:not(:disabled) { background: var(--hover-cards); color: var(--primary-dark); }
+.btn-sm { padding: 6px 16px; font-size: 13px; }
+.btn-icon {
+  width: 36px; height: 36px; padding: 0; border-radius: 6px; border: 1px solid var(--tertiary-gray);
+  background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 150ms;
+}
+.btn-icon-danger:hover { background: var(--details-error); border-color: var(--details-error); }
+.btn-icon-danger:hover svg { stroke: #fff; }
+
+/* ===================== TAGS ===================== */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px;
+  border-radius: 6px; font-family: var(--font-primary); font-size: 12px; font-weight: 600;
+}
+.tag-success { background: var(--details-light-green); color: var(--details-active); }
+.tag-error { background: var(--details-light-red); color: var(--details-error); }
+.tag-orange { background: #FFE0C2; color: #B45309; }
+.tag-gray { background: var(--tertiary-light-gray); color: var(--tertiary-medium-gray); }
+.tag-warning { background: #FFF3D0; color: #9A6700; }
+
+/* ===================== WARNING / INFO BOXES ===================== */
+.warning-box {
+  display: flex; gap: 10px; padding: 12px 16px; border-radius: 6px;
+  background: #FFF8E1; border: 1px solid #FFE082; font-size: 13px; line-height: 20px;
+}
+.warning-box svg { flex-shrink: 0; margin-top: 2px; }
+.info-box {
+  display: flex; gap: 10px; padding: 12px 16px; border-radius: 6px;
+  background: var(--secondary-light-gray); border: 1px solid var(--tertiary-light-gray); font-size: 13px; line-height: 20px;
+}
+
+/* ===================== MODAL — matches GeneralModal ===================== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1300;
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 200ms ease-out;
+}
+.modal-dialog {
+  background: #fff; border-radius: 10px; width: 100%; max-width: 510px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15); animation: modalIn 250ms ease-out;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px 30px; border-bottom: 1px solid var(--tertiary-gray);
+}
+.modal-header-clean { border-bottom: none; }
+.modal-close {
+  width: 32px; height: 32px; border: none; background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; transition: background 150ms; font-size: 20px; color: var(--tertiary-medium-gray);
+}
+.modal-close:hover { background: var(--hover-cards); }
+.modal-body { padding: 0 30px 24px; }
+.modal-footer {
+  display: flex; justify-content: flex-end; gap: 12px;
+  padding: 16px 30px; border-top: 1px solid var(--tertiary-gray);
+}
+
+/* ===================== PRICE CARD — matches EnableReapitModal ReapitPriceCard ===================== */
+.price-card {
+  display: flex; align-items: center; padding: 16px 20px; border-radius: 6px;
+  border: 2px solid var(--secondary-light-gray); gap: 12px; width: 100%;
+}
+.price-card-icon { width: 25px; height: 25px; flex-shrink: 0; border-radius: 4px; }
+.price-card-name { flex: 1; font-family: var(--font-primary); font-size: 18px; font-weight: 700; }
+.price-card-price { font-family: var(--font-primary); font-weight: 700; }
+.price-card-price .amount { font-size: 18px; }
+.price-card-price .suffix { font-size: 14px; color: var(--tertiary-medium-gray); margin-left: 4px; }
+
+/* ===================== WORKSPACE CARD — matches AccountsListComponent ===================== */
+/* Original: max-w-[600px] border-2 border-secondary-light-gray rounded-md px-[30px] py-5 */
+.ws-card {
+  max-width: 600px; border: 2px solid var(--secondary-light-gray); border-radius: 6px;
+  padding: 20px 30px; background: #fff;
+}
+.ws-divider { border: none; border-top: 1px solid var(--tertiary-gray); margin: 16px 0 10px; }
+.ws-row { display: flex; align-items: center; gap: 15px; padding: 10px 0; }
+
+/* ===================== ANIMATIONS ===================== */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+/* ===================== HELPERS ===================== */
+.flex-col { display: flex; flex-direction: column; }
+.flex-row { display: flex; align-items: center; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.gap-5 { gap: 5px; } .gap-8 { gap: 8px; } .gap-12 { gap: 12px; } .gap-16 { gap: 16px; } .gap-20 { gap: 20px; }
+.mt-4 { margin-top: 4px; } .mt-8 { margin-top: 8px; } .mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; } .mt-20 { margin-top: 20px; }
+.mb-8 { margin-bottom: 8px; } .mb-16 { margin-bottom: 16px; }
+.w-full { width: 100%; } .text-center { text-align: center; }
+.grow { flex: 1; }
+.link { color: #0054FA; cursor: pointer; text-decoration: underline; }
+.link:hover { color: #003CC2; }
+.reapit-icon { width: 30px; height: 30px; border-radius: 4px; flex-shrink: 0; }
+.reapit-icon-sm { width: 25px; height: 25px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- CONTROL BAR -->
+<div class="control-bar" id="control-bar"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <svg viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="13" stroke="#FFC600" stroke-width="2"/><path d="M9 18 L14 8 L19 18" stroke="#FFC600" stroke-width="2" fill="none"/></svg>
+    <span>GIRAFFE360</span>
+  </div>
+  <div class="sidebar-company">Demo Company</div>
+  <div class="sidebar-divider"></div>
+  <div class="nav-items">
+    <div class="nav-item" data-nav="projects"><div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="1" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="1" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="10" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="10" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/></svg></div>Projects</div>
+    <div class="nav-item" data-nav="users"><div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="6" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M2 16c0-3 3-5.5 7-5.5s7 2.5 7 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>Users</div>
+    <div class="nav-item" data-nav="cameras"><div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="4" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="3" stroke="currentColor" stroke-width="1.5"/></svg></div>Cameras</div>
+    <div class="nav-item active" data-nav="billing"><div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="3" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><line x1="1" y1="7" x2="17" y2="7" stroke="currentColor" stroke-width="1.5"/></svg></div>Billing</div>
+    <div class="nav-item" data-nav="analytics"><div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="2,14 6,8 10,11 16,4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>Analytics</div>
+    <div class="nav-item" data-nav="leads"><div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 1l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>Leads</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="page-tabs" id="page-tabs"></div>
+  <div class="content-area" id="content"></div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-container"></div>
+
+<script>
+// Static mockup — all content is hardcoded developer strings, no user input.
+
+var REAPIT_ICON = 'data:image/png;base64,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';
+
+var SVG_CHECK_LG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><polyline points="4,12 9,17 20,6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var SVG_LOCK = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="4" y="9" width="12" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6a3 3 0 016 0v3" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';
+var SVG_TRASH = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3,4 4,14 12,14 13,4"/><line x1="2" y1="4" x2="14" y2="4"/><path d="M6 4V2.5a.5.5 0 01.5-.5h3a.5.5 0 01.5.5V4"/></svg>';
+var SVG_WARN_AMBER = '<svg width="16" height="16" viewBox="0 0 16 16" fill="#9A6700"><path d="M8 1L1 14h14L8 1zm0 4.5v4m0 1.5v1"/></svg>';
+
+/* ===================== STATE MACHINE ===================== */
+var STATES = {
+  FRESH:              { id: 1,  billing: false, connected: false, grace: false, authExpired: false, graceEnd: null, postGrace: false, label: 'Fresh \u2014 no billing, no connection' },
+  BILLING_ACTIVE:     { id: 2,  billing: true,  connected: false, grace: false, authExpired: false, graceEnd: null, postGrace: false, label: 'Billing active, not connected' },
+  FULLY_OPERATIONAL:  { id: 3,  billing: true,  connected: true,  grace: false, authExpired: false, graceEnd: null, postGrace: false, label: 'Fully operational' },
+  GRACE_PERIOD:       { id: 4,  billing: false, connected: true,  grace: true,  authExpired: false, graceEnd: '2026-04-30', postGrace: false, label: 'Grace period (billing cancelled)' },
+  GRACE_EXPIRING:     { id: 5,  billing: false, connected: true,  grace: true,  authExpired: false, graceEnd: '2026-04-18', postGrace: false, label: 'Grace period expiring (<3 days)' },
+  GRACE_EXPIRED:      { id: 6,  billing: false, connected: false, grace: false, authExpired: false, graceEnd: null, postGrace: true,  label: 'Grace expired, auto-disconnected' },
+  AUTH_EXPIRED:       { id: 7,  billing: true,  connected: false, grace: false, authExpired: true,  graceEnd: null, postGrace: false, label: 'Auth expired (reconnect needed)' },
+  AUTH_EXPIRED_GRACE: { id: 8,  billing: false, connected: false, grace: true,  authExpired: true,  graceEnd: '2026-04-28', postGrace: false, label: 'Auth expired during grace period' },
+  RE_ENABLE:          { id: 9,  billing: true,  connected: false, grace: false, authExpired: false, graceEnd: null, postGrace: false, reEnabled: true, label: 'Re-enabled billing (post-cancel)' },
+  RE_ENABLE_GRACE:    { id: 10, billing: true,  connected: true,  grace: false, authExpired: false, graceEnd: null, postGrace: false, cancelledCancellation: true, label: 'Re-enabled during grace period' }
+};
+var STATE_LIST = Object.keys(STATES).map(function(k) { return STATES[k]; });
+
+var currentState = STATES.FRESH;
+var currentPage = 'billing';
+var modalOpen = null;
+var modalStep = 1;
+
+/* ===================== DOM HELPERS ===================== */
+function setContent(el, html) {
+  var t = document.createElement('template');
+  t.innerHTML = html;
+  el.textContent = '';
+  el.appendChild(t.content);
+}
+
+/* ===================== RENDER ===================== */
+function render() {
+  renderControlBar();
+  renderPageTabs();
+  renderContent();
+  renderModal();
+  updateSidebar();
+}
+
+function renderControlBar() {
+  var el = document.getElementById('control-bar');
+  var html = '<div class="control-section"><span class="control-section-label">State</span>';
+  STATE_LIST.forEach(function(s) {
+    html += '<button class="state-btn' + (currentState.id === s.id ? ' active' : '') + '" data-state="' + s.id + '" title="' + s.label + '">' + s.id + '</button>';
+  });
+  html += '<span class="state-label">' + currentState.label + '</span></div>';
+  setContent(el, html);
+}
+
+function renderPageTabs() {
+  var el = document.getElementById('page-tabs');
+  var html = '';
+  ['billing', 'workspace'].forEach(function(p) {
+    html += '<button class="page-tab' + (currentPage === p ? ' active' : '') + '" data-page="' + p + '">' + (p === 'billing' ? 'Billing Page' : 'Workspace Page') + '</button>';
+  });
+  setContent(el, html);
+}
+
+function updateSidebar() {
+  document.querySelectorAll('.nav-item').forEach(function(n) {
+    n.classList.toggle('active', (currentPage === 'billing' && n.dataset.nav === 'billing') || (currentPage === 'workspace' && n.dataset.nav === 'projects'));
+  });
+}
+
+function renderContent() {
+  var el = document.getElementById('content');
+  setContent(el, currentPage === 'billing' ? renderBilling() : renderWorkspace());
+}
+
+/* ===================== SHARED HELPERS ===================== */
+function getGraceEndFormatted() {
+  if (!currentState.graceEnd) return 'Apr 30, 2026';
+  var d = new Date(currentState.graceEnd);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function getDaysLeft() {
+  if (!currentState.graceEnd) return 14;
+  var now = new Date('2026-04-16');
+  var end = new Date(currentState.graceEnd);
+  return Math.max(0, Math.ceil((end - now) / (1000 * 60 * 60 * 24)));
+}
+
+function priceCardHTML() {
+  return '<div class="price-card"><img src="' + REAPIT_ICON + '" class="reapit-icon-sm price-card-icon" alt="Reapit"><span class="price-card-name">Reapit</span><span class="price-card-price"><span class="amount">\u00a310</span><span class="suffix">/ month</span></span></div>';
+}
+
+/* ===================== BILLING PAGE ===================== */
+function renderBilling() {
+  var s = currentState;
+
+  // Status tag
+  var tag = '';
+  if (s === STATES.FRESH) tag = '';
+  else if (s.billing) tag = '<span class="tag tag-success">Active</span>';
+  else if (s === STATES.GRACE_EXPIRING) tag = '<span class="tag tag-error">Expiring Soon</span>';
+  else if (s.grace) tag = '<span class="tag tag-orange">Cancelling</span>';
+  else if (s.postGrace) tag = '<span class="tag tag-gray">Expired</span>';
+
+  // Grace end date subtext
+  var graceSubtext = '';
+  if (s === STATES.GRACE_EXPIRING)
+    graceSubtext = '<span class="p-xs text-error font-bold" style="display:block;margin-top:4px;">Ends in ' + getDaysLeft() + ' days</span>';
+  else if (s.grace && s.graceEnd)
+    graceSubtext = '<span class="p-xs text-gray" style="display:block;margin-top:4px;">Integration ends ' + getGraceEndFormatted() + '</span>';
+  else if (s.postGrace)
+    graceSubtext = '<span class="p-xs text-gray" style="display:block;margin-top:4px;">Grace period expired. Integration disconnected.</span>';
+
+  // Price (only show when billing exists or existed)
+  var priceHTML = '';
+  if (s.billing || s.grace || s.postGrace) {
+    priceHTML = '<div class="billing-card-price"><span class="amount">\u00a310</span><span class="suffix">/ month</span></div>';
+  }
+
+  // Buttons
+  var buttons = '';
+  if (s === STATES.FRESH) {
+    // No billing yet — show enable
+    buttons = '<button class="btn btn-primary" data-action="enable-billing">Enable Billing</button>';
+  } else if (s === STATES.BILLING_ACTIVE || s === STATES.RE_ENABLE) {
+    // Billing active, not connected — show connect + manage
+    buttons = '<div class="flex-row gap-12"><button class="btn btn-primary" data-action="go-workspace-connect">Connect to Reapit</button><button class="btn btn-secondary" data-action="disable-billing">Disable Billing</button></div>';
+  } else if (s === STATES.FULLY_OPERATIONAL || s === STATES.RE_ENABLE_GRACE) {
+    // Fully working — manage integrations + disable
+    buttons = '<div class="flex-row gap-12"><button class="btn btn-secondary" data-action="go-workspace">Manage Integrations</button><button class="btn btn-secondary" data-action="disable-billing">Disable Billing</button></div>';
+  } else if (s.grace) {
+    // Grace period — re-enable + manage
+    buttons = '<div class="flex-row gap-12"><button class="btn btn-primary" data-action="reenable-billing">Re-enable Billing</button><button class="btn btn-secondary" data-action="go-workspace">Manage Integrations</button></div>';
+  } else if (s === STATES.AUTH_EXPIRED) {
+    // Auth expired but billing active
+    buttons = '<div class="flex-row gap-12"><button class="btn btn-secondary" data-action="go-workspace">Manage Integrations</button><button class="btn btn-secondary" data-action="disable-billing">Disable Billing</button></div>';
+  } else if (s.postGrace) {
+    // Expired — re-enable
+    buttons = '<button class="btn btn-primary" data-action="enable-billing">Enable Billing</button>';
+  }
+
+  // Auth expired warning on billing page
+  var authWarning = '';
+  if (s.authExpired) {
+    authWarning = '<div class="warning-box" style="margin-top:16px;">' + SVG_WARN_AMBER + '<span>Reapit authorization expired. <span class="link" data-action="go-workspace">Reconnect on Workspace page</span></span></div>';
+  }
+
+  return '<div class="section-header">Billing</div>' +
+    '<div class="billing-card billing-card-single">' +
+      '<div class="billing-card-header">' +
+        '<div class="billing-card-title-row">' +
+          '<span class="billing-card-title">Reapit Integration</span>' +
+          priceHTML +
+        '</div>' +
+        '<div style="margin-top:4px;">' + tag + graceSubtext + '</div>' +
+      '</div>' +
+      buttons +
+      authWarning +
+    '</div>';
+}
+
+/* ===================== WORKSPACE PAGE ===================== */
+function renderWorkspace() {
+  var s = currentState;
+  var billingInactive = !s.billing && !s.grace;
+
+  var actionArea = '';
+  if (billingInactive) {
+    actionArea = '<button class="btn btn-secondary btn-sm" data-page="billing">Go to Billing</button>';
+  } else if (s.connected && !s.authExpired) {
+    actionArea = '<div class="flex-row gap-12"><span class="font-primary font-bold text-active">Connected</span><button class="btn-icon btn-icon-danger" data-action="disconnect">' + SVG_TRASH + '</button></div>';
+  } else if (s.authExpired) {
+    actionArea = '<div class="flex-col gap-8" style="align-items:flex-end;"><span class="font-primary font-bold text-orange" style="font-size:13px;">Auth expired</span><button class="btn btn-primary btn-sm" data-action="reconnect">Reconnect</button></div>';
+  } else {
+    actionArea = '<button class="btn btn-primary btn-sm" data-action="connect">Connect</button>';
+  }
+
+  var subtext = '';
+  if (billingInactive) subtext = '<div class="p-xs mt-4" style="padding-left:45px;"><span class="text-gray">Enable billing first \u2014 </span><span class="link" data-page="billing">Go to Billing</span></div>';
+  if (s.grace && s.connected) subtext = '<div class="p-xs text-orange mt-4" style="padding-left:45px;">Billing ends ' + getGraceEndFormatted() + '</div>';
+  if (s.grace && s.authExpired) subtext = '<div class="p-xs text-orange mt-4" style="padding-left:45px;">Auth expired \u2022 Billing ends ' + getGraceEndFormatted() + '</div>';
+
+  return '<div class="section-header">Workspace Settings</div>' +
+    '<div class="ws-card">' +
+      '<div class="font-primary font-bold p-base" style="color:var(--primary-dark);">Integrations</div>' +
+      '<div class="p-xs text-dark-gray mt-4" style="line-height:25px;">Manage your workspace integration connections</div>' +
+      '<hr class="ws-divider">' +
+      '<div class="ws-row">' +
+        '<img src="' + REAPIT_ICON + '" class="reapit-icon" alt="Reapit">' +
+        '<span class="font-primary font-bold grow" style="color:var(--primary-dark);">Reapit</span>' +
+        actionArea +
+      '</div>' +
+      subtext +
+    '</div>';
+}
+
+/* ===================== MODALS ===================== */
+function renderModal() {
+  var el = document.getElementById('modal-container');
+  if (!modalOpen) { el.textContent = ''; return; }
+  var html = '';
+  if (modalOpen === 'enable') html = renderEnableModal();
+  else if (modalOpen === 'disable') html = renderDisableModal();
+  else if (modalOpen === 'disconnect') html = renderDisconnectModal();
+  else if (modalOpen === 'reenable') html = renderReenableModal();
+  setContent(el, html);
+}
+
+function renderEnableModal() {
+  if (modalStep === 2) {
+    return '<div class="modal-overlay" data-action="cancel-modal"><div class="modal-dialog" data-modal-dialog><div class="modal-header modal-header-clean"><span></span><button class="modal-close" data-action="cancel-modal">&times;</button></div><div class="modal-body text-center"><div style="width:80px;height:80px;border-radius:50%;background:var(--details-light-green);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;color:var(--details-active);">' + SVG_CHECK_LG + '</div><div class="font-primary font-bold p-base">Congratulations!</div><div class="p-sm text-dark-gray mt-4 mb-16">Reapit billing has been activated. Sign in to Reapit to connect your account.</div>' + priceCardHTML() + '<div class="mt-20 text-center"><div class="p-xs text-dark-gray mb-8">Sign in to complete the connection</div><button class="btn btn-primary" data-action="sign-in-reapit">Sign in to Reapit</button></div></div></div></div>';
+  }
+  return '<div class="modal-overlay" data-action="cancel-modal"><div class="modal-dialog" data-modal-dialog><div class="modal-header"><span class="h5">Integrations</span><button class="modal-close" data-action="cancel-modal">&times;</button></div><div class="modal-body"><div style="padding-bottom:16px;border-bottom:1px solid var(--tertiary-gray);margin-bottom:16px;">' + priceCardHTML() + '<div class="p-xs text-gray mt-8">Price will be added to your monthly bill</div></div><div class="p-sm text-dark-gray">Enable Reapit integration to sync your property data, floor plans, and media directly to Reapit from your projects.</div></div><div class="modal-footer"><button class="btn btn-ghost" data-action="cancel-modal">Cancel</button><button class="btn btn-primary" data-action="confirm-enable">Enable</button></div></div></div>';
+}
+
+function renderDisableModal() {
+  return '<div class="modal-overlay" data-action="cancel-modal"><div class="modal-dialog" data-modal-dialog><div class="modal-header"><span class="h5">Disable Reapit Billing?</span><button class="modal-close" data-action="cancel-modal">&times;</button></div><div class="modal-body"><div class="p-sm text-dark-gray mb-16">Your Reapit integration will remain active until the end of your current billing period (<strong>Apr 30, 2026</strong>). After that, the connection will be automatically disconnected.</div><div class="warning-box">' + SVG_WARN_AMBER + '<span>Any projects currently synced with Reapit will stop syncing after the grace period ends.</span></div></div><div class="modal-footer"><button class="btn btn-ghost" data-action="cancel-modal">Cancel</button><button class="btn btn-danger" data-action="confirm-disable">Disable Billing</button></div></div></div>';
+}
+
+function renderDisconnectModal() {
+  return '<div class="modal-overlay" data-action="cancel-modal"><div class="modal-dialog" data-modal-dialog><div class="modal-header"><span class="h5">Disconnect Reapit?</span><button class="modal-close" data-action="cancel-modal">&times;</button></div><div class="modal-body"><div class="p-sm text-dark-gray mb-16">Your Reapit OAuth connection will be removed. Projects currently synced with Reapit will stop syncing.</div><div class="info-box"><span style="font-size:14px;flex-shrink:0;">\u2139\uFE0F</span><span>Your billing subscription will remain active. You can reconnect at any time.</span></div></div><div class="modal-footer"><button class="btn btn-ghost" data-action="cancel-modal">Cancel</button><button class="btn btn-primary" data-action="confirm-disconnect">Disconnect</button></div></div></div>';
+}
+
+function renderReenableModal() {
+  var s = currentState;
+  var preserveNote = s.connected ? '<div class="info-box mt-12"><span style="font-size:14px;flex-shrink:0;">\u2705</span><span>Your existing connection will be preserved.</span></div>' : '';
+  return '<div class="modal-overlay" data-action="cancel-modal"><div class="modal-dialog" data-modal-dialog><div class="modal-header"><span class="h5">Re-enable Reapit Billing</span><button class="modal-close" data-action="cancel-modal">&times;</button></div><div class="modal-body"><div class="p-sm text-dark-gray">Your cancellation will be reversed. Billing will continue as normal at <strong>\u00a310/month</strong>.</div>' + preserveNote + '</div><div class="modal-footer"><button class="btn btn-ghost" data-action="cancel-modal">Cancel</button><button class="btn btn-primary" data-action="confirm-reenable">Re-enable</button></div></div></div>';
+}
+
+/* ===================== ACTION HANDLER ===================== */
+function handleAction(action) {
+  switch (action) {
+    case 'enable-billing': modalOpen = 'enable'; modalStep = 1; break;
+    case 'disable-billing': modalOpen = 'disable'; break;
+    case 'connect': currentState = STATES.FULLY_OPERATIONAL; break;
+    case 'disconnect': modalOpen = 'disconnect'; break;
+    case 'reconnect': currentState = STATES.FULLY_OPERATIONAL; break;
+    case 'reenable-billing': modalOpen = 'reenable'; break;
+    case 'go-workspace': currentPage = 'workspace'; break;
+    case 'go-workspace-connect': currentPage = 'workspace'; break;
+    case 'confirm-enable':
+      if (modalStep === 1) { modalStep = 2; renderModal(); return; }
+      break;
+    case 'sign-in-reapit':
+      modalOpen = null; currentPage = 'workspace'; currentState = STATES.BILLING_ACTIVE; break;
+    case 'confirm-disable':
+      modalOpen = null; currentState = STATES.GRACE_PERIOD; break;
+    case 'confirm-disconnect':
+      modalOpen = null; currentState = STATES.BILLING_ACTIVE; break;
+    case 'confirm-reenable':
+      modalOpen = null;
+      currentState = currentState.connected ? STATES.RE_ENABLE_GRACE : STATES.RE_ENABLE;
+      break;
+    case 'cancel-modal': modalOpen = null; break;
+    default: return;
+  }
+  render();
+}
+
+/* ===================== EVENT DELEGATION ===================== */
+document.addEventListener('click', function(e) {
+  // Modal overlay click: only close if clicking overlay itself, not dialog content
+  if (e.target.classList.contains('modal-overlay')) { handleAction('cancel-modal'); return; }
+
+  var actionEl = e.target.closest('[data-action]');
+  // Skip the overlay's data-action — we handle it above
+  if (actionEl && !actionEl.classList.contains('modal-overlay')) { handleAction(actionEl.dataset.action); return; }
+
+  var stateEl = e.target.closest('[data-state]');
+  if (stateEl) {
+    var id = parseInt(stateEl.dataset.state);
+    STATE_LIST.forEach(function(s) { if (s.id === id) currentState = s; });
+    render();
+    return;
+  }
+
+  var pageEl = e.target.closest('[data-page]');
+  if (pageEl) { currentPage = pageEl.dataset.page; render(); return; }
+});
+
+/* ===================== INIT ===================== */
+render();
+</script>
+</body>
+</html>
